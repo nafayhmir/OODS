@@ -1,0 +1,37 @@
+# EV charging stations (simulated). Keep IDs, cities and kW ratings identical to the A2 graph.
+stationID,city,connectorType,powerKW,pricePerKWh,status
+S01,Islamabad,CCS2,150,95,Available
+S02,Peshawar,Type2,50,70,Available
+S03,Lahore,CCS2,250,110,Available
+S04,Faisalabad,CHAdeMO,50,75,Occupied
+S05,Multan,CCS2,120,90,Available
+S06,Quetta,Type2,50,60,Available
+S07,Karachi,CCS2,250,115,Available
+S08,Hyderabad,CHAdeMO,120,85,Available
+S09,Sukkur,CCS2,120,80,Offline
+S10,Gwadar,Type2,50,65,Available
+S11,Turbat,CCS2,50,75,Available
+S12,Chaman,Type2,50,60,Available
+S13,Dera Ismail Khan,CCS2,120,80,Available
+S14,Sargodha,CHAdeMO,50,72,Available
+S15,Bahawalpur,CCS2,150,90,Available
+S16,Rahim Yar Khan,Type2,50,68,Occupied
+S17,Jacobabad,CCS2,120,82,Available
+S18,Khuzdar,Type2,50,62,Available
+S19,Sibi,CHAdeMO,50,70,Available
+S20,Larkana,CCS2,120,85,Available
+S21,Mastung,Type2,50,60,Available
+S22,Kohat,CCS2,50,75,Available
+S23,Bannu,Type2,50,65,Offline
+S24,Gilgit,CCS2,120,95,Available
+S25,Taftan,Type2,50,70,Available
+S26,Dalbandin,CHAdeMO,50,78,Available
+S27,Hala,CCS2,120,80,Available
+S28,Ormara,Type2,50,70,Available
+S29,Bela,Type2,50,65,Available
+S30,Gujranwala,CCS2,150,100,Available
+S31,Muzaffarabad,Type2,50,80,Available
+S32,Lodhran,CHAdeMO,120,88,Occupied
+S33,Kotri,CCS2,120,85,Available
+S34,Pasni,Type2,50,72,Available
+S35,Zhob,CHAdeMO,50,68,Available
