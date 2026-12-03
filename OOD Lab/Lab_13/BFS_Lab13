@@ -1,0 +1,274 @@
+#include <iostream>
+#include <fstream>
+#include <list>
+#include <queue>
+#include <stack>
+#include <string>
+
+using namespace std;
+
+// ==========================================
+// TASK 1: ADJACENCY LIST CLASS (graphList)
+// ==========================================
+class graphList {
+private:
+    list<int> *Array;
+    int *parent;
+    int gSize;
+    int source;
+
+public:
+    graphList() {
+        Array = NULL;
+        parent = NULL;
+        gSize = 0;
+        source = -1;
+    }
+
+    ~graphList() {
+        delete[] Array;
+        delete[] parent;
+    }
+
+    void createGraph(string fileName) {
+        ifstream infile(fileName);
+        if (!infile) {
+            cout << "Cannot open input file." << endl;
+            return;
+        }
+        infile >> gSize;
+        Array = new list<int>[gSize];
+        parent = new int[gSize];
+
+        int vertex, neighbor;
+        for (int i = 0; i < gSize; i++) {
+            infile >> vertex;
+            infile >> neighbor;
+            while (neighbor != -999) {
+                Array[vertex].push_back(neighbor);
+                infile >> neighbor;
+            }
+        }
+        infile.close();
+    }
+
+    void printGraph() {
+        for (int i = 0; i < gSize; i++) {
+            cout << i << ": ";
+            for (int neighbor : Array[i]) {
+                cout << neighbor << " ";
+            }
+            cout << endl;
+        }
+    }
+
+    void breadthFirstTraversal(int v) {
+        source = v;
+        bool *visited = new bool[gSize];
+        for (int i = 0; i < gSize; i++) {
+            visited[i] = false;
+            parent[i] = -1;
+        }
+
+        queue<int> q;
+        visited[v] = true;
+        q.push(v);
+
+        cout << "BFS from " << v << ": ";
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+            cout << u << " ";
+
+            for (int w : Array[u]) {
+                if (!visited[w]) {
+                    visited[w] = true;
+                    parent[w] = u;
+                    q.push(w);
+                }
+            }
+        }
+        cout << endl;
+        delete[] visited;
+    }
+
+    void printPath(int target) {
+        cout << "Path to " << target << ": ";
+        if (target != source && parent[target] == -1) {
+            cout << "none" << endl;
+            return;
+        }
+
+        stack<int> s;
+        int curr = target;
+        while (curr != -1) {
+            s.push(curr);
+            curr = parent[curr];
+        }
+
+        int edges = s.size() - 1;
+        while (!s.empty()) {
+            cout << s.top() << " ";
+            s.pop();
+        }
+        cout << "(edges: " << edges << ")" << endl;
+    }
+};
+
+// ==========================================
+// TASK 2: ADJACENCY MATRIX CLASS (graphMatrix)
+// ==========================================
+class graphMatrix {
+private:
+    int **matrix;
+    int *parent;
+    int gSize;
+    int source;
+
+public:
+    graphMatrix() {
+        matrix = NULL;
+        parent = NULL;
+        gSize = 0;
+        source = -1;
+    }
+
+    ~graphMatrix() {
+        if (matrix != NULL) {
+            for (int i = 0; i < gSize; i++) {
+                delete[] matrix[i];
+            }
+            delete[] matrix;
+        }
+        delete[] parent;
+    }
+
+    void createGraph(string fileName) {
+        ifstream infile(fileName);
+        if (!infile) {
+            cout << "Cannot open input file." << endl;
+            return;
+        }
+        infile >> gSize;
+        parent = new int[gSize];
+        matrix = new int*[gSize];
+        for (int i = 0; i < gSize; i++) {
+            matrix[i] = new int[gSize];
+            for (int j = 0; j < gSize; j++) {
+                matrix[i][j] = 0;
+            }
+        }
+
+        int vertex, neighbor;
+        for (int i = 0; i < gSize; i++) {
+            infile >> vertex;
+            infile >> neighbor;
+            while (neighbor != -999) {
+                matrix[vertex][neighbor] = 1;
+                infile >> neighbor;
+            }
+        }
+        infile.close();
+    }
+
+    void printGraph() {
+        for (int i = 0; i < gSize; i++) {
+            cout << i << ": ";
+            for (int j = 0; j < gSize; j++) {
+                cout << matrix[i][j] << " ";
+            }
+            cout << endl;
+        }
+    }
+
+    void breadthFirstTraversal(int v) {
+        source = v;
+        bool *visited = new bool[gSize];
+        for (int i = 0; i < gSize; i++) {
+            visited[i] = false;
+            parent[i] = -1;
+        }
+
+        queue<int> q;
+        visited[v] = true;
+        q.push(v);
+
+        cout << "BFS from " << v << ": ";
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+            cout << u << " ";
+
+            for (int w = 0; w < gSize; w++) {
+                if (matrix[u][w] == 1 && !visited[w]) {
+                    visited[w] = true;
+                    parent[w] = u;
+                    q.push(w);
+                }
+            }
+        }
+        cout << endl;
+        delete[] visited;
+    }
+
+    void printPath(int target) {
+        cout << "Path to " << target << ": ";
+        if (target != source && parent[target] == -1) {
+            cout << "none" << endl;
+            return;
+        }
+
+        stack<int> s;
+        int curr = target;
+        while (curr != -1) {
+            s.push(curr);
+            curr = parent[curr];
+        }
+
+        int edges = s.size() - 1;
+        while (!s.empty()) {
+            cout << s.top() << " ";
+            s.pop();
+        }
+        cout << "(edges: " << edges << ")" << endl;
+    }
+};
+
+// ==========================================
+// TASK 3: MAIN DRIVER
+// ==========================================
+int main() {
+    cout << "Part 1: adjacency list" << endl;
+    graphList gList;
+    gList.createGraph("graph1.txt");
+    gList.printGraph();
+
+    gList.breadthFirstTraversal(0);
+    gList.printPath(7);
+    gList.printPath(5);
+    gList.printPath(0);
+    gList.printPath(3);
+
+    gList.breadthFirstTraversal(3);
+    gList.printPath(7);
+    gList.printPath(0);
+    gList.printPath(4);
+
+    cout << "\nPart 2: adjacency matrix" << endl;
+    graphMatrix gMat;
+    gMat.createGraph("graph1.txt");
+    gMat.printGraph();
+
+    gMat.breadthFirstTraversal(0);
+    gMat.printPath(7);
+    gMat.printPath(5);
+    gMat.printPath(0);
+    gMat.printPath(3);
+
+    gMat.breadthFirstTraversal(3);
+    gMat.printPath(7);
+    gMat.printPath(0);
+    gMat.printPath(4);
+
+    return 0;
+}

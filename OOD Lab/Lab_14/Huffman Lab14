@@ -1,0 +1,154 @@
+#include <iostream>
+#include <string>
+#include <map>
+#include <queue>
+#include <vector>
+
+using namespace std;
+
+// ==========================================
+// NODE AND COMPARATOR STRUCTS
+// ==========================================
+struct Node {
+    char ch;
+    int freq;
+    int order;
+    Node *left;
+    Node *right;
+};
+
+struct Compare {
+    bool operator()(Node *a, Node *b) {
+        if (a->freq != b->freq)
+            return a->freq > b->freq;
+        return a->order > b->order;
+    }
+};
+
+// ==========================================
+// HUFFMAN TREE FUNCTIONS
+// ==========================================
+Node* getNode(char ch, int freq, int order, Node *left, Node *right) {
+    Node* node = new Node();
+    node->ch = ch;
+    node->freq = freq;
+    node->order = order;
+    node->left = left;
+    node->right = right;
+    return node;
+}
+
+bool isLeaf(Node *root) {
+    return (root != NULL && root->left == NULL && root->right == NULL);
+}
+
+Node* buildHuffmanTree(map<char, int> &freq) {
+    priority_queue<Node*, vector<Node*>, Compare> pq;
+    int orderCounter = 0;
+
+    for (auto pair : freq) {
+        pq.push(getNode(pair.first, pair.second, orderCounter++, NULL, NULL));
+    }
+
+    while (pq.size() > 1) {
+        Node *left = pq.top();
+        pq.pop();
+        Node *right = pq.top();
+        pq.pop();
+
+        int sum = left->freq + right->freq;
+        pq.push(getNode('\0', sum, orderCounter++, left, right));
+    }
+
+    return pq.top();
+}
+
+void encode(Node *root, string str, map<char, string> &huffmanCode) {
+    if (root == NULL) return;
+
+    if (isLeaf(root)) {
+        huffmanCode[root->ch] = str;
+    }
+
+    encode(root->left, str + "0", huffmanCode);
+    encode(root->right, str + "1", huffmanCode);
+}
+
+string decode(Node *root, string bits) {
+    string decoded = "";
+    Node *curr = root;
+    for (char bit : bits) {
+        if (bit == '0')
+            curr = curr->left;
+        else
+            curr = curr->right;
+
+        if (isLeaf(curr)) {
+            decoded += curr->ch;
+            curr = root;
+        }
+    }
+    return decoded;
+}
+
+void freeTree(Node *root) {
+    if (root == NULL) return;
+    freeTree(root->left);
+    freeTree(root->right);
+    delete root;
+}
+
+string show(char ch) {
+    if (ch == ' ') return "space";
+    return string(1, ch);
+}
+
+// ==========================================
+// MAIN DRIVER
+// ==========================================
+int main() {
+    string text = "this is a sample string using it for checking frequency";
+    cout << "Text: " << text << endl;
+    cout << "Length: " << text.length() << " characters" << endl;
+
+    map<char, int> freq;
+    for (char ch : text) {
+        freq[ch]++;
+    }
+
+    cout << "\nFrequencies" << endl;
+    for (auto pair : freq) {
+        cout << show(pair.first) << " " << pair.second << endl;
+    }
+
+    Node *root = buildHuffmanTree(freq);
+    cout << "\nRoot frequency: " << root->freq << endl;
+
+    map<char, string> huffmanCode;
+    encode(root, "", huffmanCode);
+
+    cout << "\nCodes" << endl;
+    for (auto pair : huffmanCode) {
+        cout << show(pair.first) << " " << pair.second << endl;
+    }
+
+    string encoded = "";
+    for (char ch : text) {
+        encoded += huffmanCode[ch];
+    }
+
+    cout << "\nEncoded: " << encoded << endl;
+    cout << "Bits used: " << encoded.length() << endl;
+    cout << "Bits with 8 bits per character: " << text.length() * 8 << endl;
+
+    string decoded = decode(root, encoded);
+    cout << "\nDecoded: " << decoded << endl;
+    if (decoded == text) {
+        cout << "Decoded text matches the original" << endl;
+    } else {
+        cout << "Decoded text does not match" << endl;
+    }
+
+    freeTree(root);
+    return 0;
+}
